@@ -312,7 +312,7 @@ $('catchForm').onsubmit=e=>{
 
 e.preventDefault();
 
-let c={id:Date.now().toString(),species:$('species').value.trim(),weight:$('weight').value,date:$('date').value,dateEnd:$('dateEnd').value,,bait:$('bait').value.trim(),place:$('place').value.trim(),notes:$('notes').value.trim(),photo:photoData,location:selected};
+let c={id:Date.now().toString(),species:$('species').value.trim(),weight:$('weight').value,date:$('date').value,dateEnd:$('dateEnd').value,bait:$('bait').value.trim(),place:$('place').value.trim(),notes:$('notes').value.trim(),photo:photoData,location:selected};
 
 catches.push(c);save();$('catchForm').reset();photoData='';selected=null;$('preview').textContent='🐟';
 
