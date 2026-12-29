@@ -18,15 +18,39 @@
 
 <style>
 
-:root{--bg:#f3f6f2;--ink:#172b25;--muted:#718078;--green:#176b4a;--line:#e1e9e2}
+:root{
+
+--bg:#f3f6f2;
+
+--ink:#172b25;
+
+--muted:#718078;
+
+--green:#176b4a;
+
+--line:#e1e9e2
+
+}
 
 *{box-sizing:border-box}
 
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{
+
+margin:0;background:var(--bg);color:var(--ink);
+
+font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+
+}
 
 .app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:90px}
 
-.top{background:linear-gradient(135deg,#102b25,#1c6247);color:white;padding:25px 20px 24px;border-radius:0 0 25px 25px}
+.top{
+
+background:linear-gradient(135deg,#102b25,#1c6247);
+
+color:white;padding:25px 20px 24px;border-radius:0 0 25px 25px
+
+}
 
 .topline{display:flex;justify-content:space-between;align-items:center}
 
@@ -52,61 +76,147 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 .small{color:var(--muted);font-size:12px}
 
-.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 15px;font-weight:650;font-size:14px;cursor:pointer}
+.btn{
+
+border:0;border-radius:12px;background:var(--green);color:white;
+
+padding:12px 15px;font-weight:650;font-size:14px;cursor:pointer
+
+}
 
 .btn.secondary{background:#e8f1eb;color:var(--green)}
 
 .btn.danger{background:#faeae8;color:#a63e36}
 
-.catch{background:white;border:1px solid var(--line);border-radius:17px;padding:11px;display:flex;gap:12px;margin-bottom:10px}
+/* Компактные карточки поездок */
 
-.thumb{width:88px;height:88px;flex-shrink:0;border-radius:12px;background:#dce9df;display:grid;place-items:center;overflow:hidden;font-size:32px}
+.catch-summary{
 
-.thumb img{width:100%;height:100%;object-fit:cover}
+width:100%;display:flex;align-items:center;justify-content:space-between;
 
-.catchinfo{min-width:0;flex:1}
+gap:12px;text-align:left;background:white;border:1px solid var(--line);
 
-.catchinfo h3{margin:3px 0 2px;font-size:16px}
+border-radius:16px;padding:17px 15px;margin-bottom:10px;
 
-.catchinfo p{margin:3px 0;color:var(--muted);font-size:12px}
+color:var(--ink);font:inherit;cursor:pointer;
 
-.weight{font-weight:750;color:var(--green);font-size:16px}
+transition:background .15s,transform .15s
 
-.empty{padding:25px;text-align:center;border:1px dashed #cbd9ce;border-radius:16px;color:var(--muted);background:#fafcf9}
+}
 
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:500;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.catch-summary:active{background:#edf5ee;transform:scale(.99)}
+
+.summary-info{min-width:0;flex:1}
+
+.summary-date{font-weight:700;font-size:15px}
+
+.summary-count{font-size:13px;color:var(--muted);margin-top:4px}
+
+.summary-arrow{
+
+width:35px;height:35px;flex-shrink:0;border-radius:50%;
+
+background:#edf5ee;color:var(--green);display:grid;place-items:center;
+
+font-size:20px
+
+}
+
+.empty{
+
+padding:25px;text-align:center;border:1px dashed #cbd9ce;
+
+border-radius:16px;color:var(--muted);background:#fafcf9
+
+}
+
+.bottom{
+
+position:fixed;bottom:0;left:0;right:0;background:#ffffffed;
+
+border-top:1px solid var(--line);display:flex;justify-content:center;
+
+z-index:500;padding:10px 16px calc(10px + env(safe-area-inset-bottom))
+
+}
 
 .bottom button{width:min(728px,100%);padding:14px;font-size:15px}
 
-.modal{position:fixed;inset:0;background:#071b15a8;z-index:1000;display:none;align-items:flex-end;justify-content:center}
+/* Окна */
+
+.modal{
+
+position:fixed;inset:0;background:#071b15a8;z-index:1000;
+
+display:none;align-items:flex-end;justify-content:center
+
+}
 
 .modal.open{display:flex}
 
-.sheet{background:var(--bg);width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:23px 23px 0 0;padding:19px 17px calc(25px + env(safe-area-inset-bottom))}
+.sheet{
 
-.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+background:var(--bg);width:min(760px,100%);max-height:94vh;
+
+overflow:auto;border-radius:23px 23px 0 0;
+
+padding:19px 17px calc(25px + env(safe-area-inset-bottom))
+
+}
+
+.sheethead{
+
+display:flex;justify-content:space-between;align-items:center;
+
+margin-bottom:15px
+
+}
 
 .sheethead h2{margin:0}
 
-.close{border:0;background:#e4ebe5;border-radius:50%;width:35px;height:35px;font-size:20px}
+.close{
+
+border:0;background:#e4ebe5;border-radius:50%;
+
+width:35px;height:35px;font-size:20px;cursor:pointer
+
+}
 
 .field{margin:12px 0}
 
 .field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
 
-.field input,.field textarea,.field select{width:100%;border:1px solid #d6e0d7;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit}
+.field input,.field textarea,.field select{
+
+width:100%;border:1px solid #d6e0d7;border-radius:11px;
+
+padding:12px;background:white;color:var(--ink);font:inherit
+
+}
 
 .field textarea{resize:vertical}
 
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-.photo{border:1px dashed #b9cbbd;background:#fafffa;border-radius:13px;padding:12px;display:flex;align-items:center;gap:12px}
+.photo{
+
+border:1px dashed #b9cbbd;background:#fafffa;border-radius:13px;
+
+padding:12px;display:flex;align-items:center;gap:12px
+
+}
 
 .maptools{display:flex;gap:8px;margin:8px 0}
 
 .maptools input{flex:1;min-width:0}
 
-.mapbox{height:220px;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:#e1e9e2}
+.mapbox{
+
+height:220px;border-radius:13px;overflow:hidden;
+
+border:1px solid var(--line);background:#e1e9e2
+
+}
 
 #map{height:100%;width:100%}
 
@@ -116,19 +226,49 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 .actions button{flex:1}
 
-.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#17372b;color:white;padding:11px 16px;border-radius:30px;z-index:1200;display:none;max-width:90%;text-align:center}
+.toast{
+
+position:fixed;bottom:84px;left:50%;transform:translateX(-50%);
+
+background:#17372b;color:white;padding:11px 16px;border-radius:30px;
+
+z-index:1200;display:none;max-width:90%;text-align:center
+
+}
 
 .del{border:0;background:none;color:#b24b42;font-size:12px;padding:7px 4px}
 
-.tag{display:inline-block;background:#edf5ee;color:#32694c;border-radius:20px;padding:3px 8px;font-size:11px;margin:3px 3px 3px 0}
+.tag{
 
-.fish-section{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;margin:14px 0}
+display:inline-block;background:#edf5ee;color:#32694c;
 
-.fish-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+border-radius:20px;padding:3px 8px;font-size:11px;margin:3px 3px 3px 0
+
+}
+
+.fish-section{
+
+background:white;border:1px solid var(--line);
+
+border-radius:16px;padding:13px;margin:14px 0
+
+}
+
+.fish-head{
+
+display:flex;justify-content:space-between;align-items:center;margin-bottom:8px
+
+}
 
 .fish-head b{font-size:15px}
 
-.fish-card{background:#f8fbf8;border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0}
+.fish-card{
+
+background:#f8fbf8;border:1px solid var(--line);
+
+border-radius:13px;padding:12px;margin:10px 0
+
+}
 
 .fish-card .field{margin:9px 0}
 
@@ -138,9 +278,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 .fish-card .two{gap:8px}
 
-.fish-remove{border:0;background:#faeae8;color:#a63e36;border-radius:9px;padding:7px 10px;font-size:12px}
+.fish-remove{
 
-.mode-help{background:#edf5ee;border-radius:10px;padding:9px 10px;font-size:11px;color:#496b55;margin-top:7px}
+border:0;background:#faeae8;color:#a63e36;
+
+border-radius:9px;padding:7px 10px;font-size:12px
+
+}
 
 .fish-list{border-top:1px solid var(--line);margin-top:9px;padding-top:7px}
 
@@ -148,11 +292,51 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 .fish-list strong{color:var(--ink)}
 
-.weather-box{background:#edf5ee;border:1px solid #d5e5d8;border-radius:12px;padding:12px;margin-top:12px}
+.weather-box{
+
+background:#edf5ee;border:1px solid #d5e5d8;
+
+border-radius:12px;padding:12px;margin-top:12px
+
+}
 
 .weather-day{border-top:1px solid #d5e5d8;padding-top:10px;margin-top:10px}
 
 .weather-temp{font-size:20px;font-weight:750;color:#176b4a;margin:5px 0}
+
+/* Подробная запись */
+
+.detail-photo{
+
+width:100%;max-height:300px;object-fit:cover;
+
+border-radius:15px;margin-bottom:14px
+
+}
+
+.detail-block{
+
+background:white;border:1px solid var(--line);
+
+border-radius:15px;padding:14px;margin:12px 0
+
+}
+
+.detail-block h3{font-size:15px;margin:0 0 9px}
+
+.detail-text{font-size:13px;color:var(--muted);margin:6px 0}
+
+.detail-text strong{color:var(--ink)}
+
+.detail-date{font-size:13px;color:var(--muted);margin-bottom:5px}
+
+.detail-count{font-size:21px;font-weight:750;color:var(--green);margin:5px 0}
+
+.detail-actions{display:flex;gap:9px;margin-top:18px}
+
+.detail-actions button{flex:1}
+
+.location-text{font-size:13px;color:var(--muted);word-break:break-word}
 
 @media(min-width:600px){
 
@@ -178,7 +362,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 <div class="brand">🎣 Личный рыболовный дневник</div>
 
-<span>версия 0.3</span>
+<span>версия 0.4</span>
 
 </div>
 
@@ -231,6 +415,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 <button class="btn" id="addBtn">＋ Добавить улов</button>
 
 </div>
+
+<!-- Окно добавления рыбалки -->
 
 <div class="modal" id="modal">
 
@@ -362,6 +548,26 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 </div>
 
+<!-- Окно подробной информации -->
+
+<div class="modal" id="detailModal">
+
+<div class="sheet">
+
+<div class="sheethead">
+
+<h2>Подробности рыбалки</h2>
+
+<button class="close" id="detailClose">×</button>
+
+</div>
+
+<div id="detailContent"></div>
+
+</div>
+
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -454,7 +660,21 @@ if(!stored)toast('Не удалось сохранить данные. Возм�
 
 function fmtDate(s){
 
-return s?new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+return s?new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{
+
+day:'numeric',month:'long',year:'numeric'
+
+}):'';
+
+}
+
+function fmtRange(c){
+
+const start=fmtDate(c.date);
+
+const end=c.dateEnd&&c.dateEnd!==c.date?fmtDate(c.dateEnd):'';
+
+return end?start+' — '+end:start;
 
 }
 
@@ -504,25 +724,7 @@ return 0;
 
 }
 
-function weatherRecordHtml(c){
-
-if(!Array.isArray(c.weather)||!c.weather.length)return '';
-
-return c.weather.map(w=>`
-
-<div class="fish-list">
-
-<p><strong>🌤 Open-Meteo — ${fmtDate(w.date)}</strong></p>
-
-<p>${esc(w.description)} · ${w.temperatureMin??'—'}°…${w.temperatureMax??'—'}°C</p>
-
-<p>Ветер: ${w.windSpeed??'—'} км/ч · Порывы: ${w.windGusts??'—'} км/ч · Влажность: ${w.humidity??'—'}%</p>
-
-<p>Осадки: ${w.precipitation??'—'} мм · Давление: ${w.pressure??'—'} гПа · Облачность: ${w.cloudCover??'—'}%</p>
-
-</div>`).join('');
-
-}
+/* Главная страница: только дата и количество рыб */
 
 function render(){
 
@@ -534,7 +736,11 @@ totalFish+=recordQuantity(c);
 
 totalWeight+=recordWeight(c);
 
-(c.fish||[]).forEach(f=>{biggest=Math.max(biggest,trophyWeight(f));});
+(c.fish||[]).forEach(f=>{
+
+biggest=Math.max(biggest,trophyWeight(f));
+
+});
 
 });
 
@@ -548,7 +754,59 @@ $('counterLabel').textContent=catches.length?catches.length+' поездок':'�
 
 const sorted=catches.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
 
-$('list').innerHTML=sorted.length?sorted.map(c=>{
+$('list').innerHTML=sorted.length?sorted.map(c=>`
+
+<button class="catch-summary" type="button" data-open-catch="${esc(c.id)}">
+
+<div class="summary-info">
+
+<div class="summary-date">${esc(fmtRange(c))}</div>
+
+<div class="summary-count">${recordQuantity(c)} рыб</div>
+
+</div>
+
+<div class="summary-arrow">›</div>
+
+</button>
+
+`).join(''):
+
+'<div class="empty">🐟<br><b>Здесь появятся твои уловы</b><br>Нажми «Добавить улов», чтобы записать первую рыбалку.</div>';
+
+}
+
+/* Погода в подробной записи */
+
+function weatherRecordHtml(c){
+
+if(!Array.isArray(c.weather)||!c.weather.length)return '';
+
+return c.weather.map(w=>`
+
+<div class="fish-list">
+
+<p><strong>🌤 Open-Meteo — ${esc(fmtDate(w.date))}</strong></p>
+
+<p>${esc(w.description)} · ${w.temperatureMin??'—'}°…${w.temperatureMax??'—'}°C</p>
+
+<p>Ветер: ${w.windSpeed??'—'} км/ч · Порывы: ${w.windGusts??'—'} км/ч · Влажность: ${w.humidity??'—'}%</p>
+
+<p>Осадки: ${w.precipitation??'—'} мм · Давление: ${w.pressure??'—'} гПа · Облачность: ${w.cloudCover??'—'}%</p>
+
+</div>
+
+`).join('');
+
+}
+
+/* Открытие подробной записи */
+
+function openDetails(id){
+
+const c=catches.find(x=>String(x.id)===String(id));
+
+if(!c)return;
 
 const fishHtml=(c.fish||[]).map(f=>{
 
@@ -558,9 +816,13 @@ const w=fishWeight(f);
 
 let weightText='Вес не указан';
 
-if(f.weightMode==='individual' && f.individualWeights?.length){
+if(f.weightMode==='individual'&&f.individualWeights?.length){
 
-weightText='Вес: '+f.individualWeights.map(n=>Number(n).toLocaleString('ru-RU')+' кг').join(', ');
+weightText='Вес каждой рыбы: '+f.individualWeights.map(n=>
+
+Number(n).toLocaleString('ru-RU')+' кг'
+
+).join(', ');
 
 }else if(w>0){
 
@@ -568,7 +830,9 @@ weightText='Общий вес: '+w.toLocaleString('ru-RU')+' кг';
 
 }
 
-return `<div class="fish-list">
+return `
+
+<div class="fish-list">
 
 <p><strong>🐟 ${esc(f.species||'Рыба')}</strong> — ${q} шт.</p>
 
@@ -584,47 +848,125 @@ ${f.bait?`<span class="tag">🎯 ${esc(f.bait)}</span>`:''}
 
 }).join('');
 
-return `<article class="catch">
+const locationHtml=c.location?
 
-<div class="thumb">${c.photo?`<img src="${c.photo}" alt="Фото улова">`:'🐟'}</div>
+`<p class="location-text">📍 Координаты: ${Number(c.location.lat).toFixed(5)}, ${Number(c.location.lon).toFixed(5)}</p>`:'';
 
-<div class="catchinfo">
+$('detailContent').innerHTML=`
 
-<div class="small">${fmtDate(c.date)}${c.dateEnd&&c.dateEnd!==c.date?' — '+fmtDate(c.dateEnd):''}</div>
+${c.photo?`<img class="detail-photo" src="${c.photo}" alt="Фотография рыбалки">`:''}
 
-<h3>${recordQuantity(c)} рыб · ${c.fish?.length||0} видов</h3>
+<div class="detail-block">
 
-<div class="weight">${recordWeight(c)?recordWeight(c).toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':'Вес не указан'}</div>
+<div class="detail-date">${esc(fmtRange(c))}</div>
 
-${fishHtml}
+<div class="detail-count">${recordQuantity(c)} рыб</div>
 
-${weatherRecordHtml(c)}
+<div class="detail-text">${(c.fish||[]).length} видов рыбы</div>
 
-<p>${c.place?'📍 '+esc(c.place):'📍 Место не указано'}</p>
+<div class="detail-text"><strong>Общий вес:</strong> ${
 
-${c.notes?`<p>${esc(c.notes)}</p>`:''}
+recordWeight(c)?recordWeight(c).toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':'Не указан'
 
-<button class="del" onclick="removeCatch('${esc(c.id)}')">Удалить поездку</button>
+}</div>
 
 </div>
 
-</article>`;
+<div class="detail-block">
 
-}).join(''):'<div class="empty">🐟<br><b>Здесь появятся твои уловы</b><br>Нажми «Добавить улов», чтобы записать первую рыбалку.</div>';
+<h3>📍 Место ловли</h3>
 
-}
+<div class="detail-text">${c.place?esc(c.place):'Место не указано'}</div>
 
-window.removeCatch=id=>{
+${locationHtml}
+
+</div>
+
+<div class="detail-block">
+
+<h3>🐟 Пойманная рыба</h3>
+
+${fishHtml||'<p class="detail-text">Нет записей о рыбе</p>'}
+
+</div>
+
+<div class="detail-block">
+
+<h3>🌤 Погода за время рыбалки</h3>
+
+${weatherRecordHtml(c)||'<p class="detail-text">Погодные данные не сохранены</p>'}
+
+</div>
+
+${c.notes?`
+
+<div class="detail-block">
+
+<h3>📝 Заметки</h3>
+
+<div class="detail-text">${esc(c.notes)}</div>
+
+</div>`:''}
+
+<div class="detail-actions">
+
+<button class="btn secondary" type="button" id="detailBack">Закрыть</button>
+
+<button class="btn danger" type="button" id="detailDelete">Удалить поездку</button>
+
+</div>
+
+`;
+
+$('detailModal').classList.add('open');
+
+$('detailBack').onclick=()=>{
+
+$('detailModal').classList.remove('open');
+
+};
+
+$('detailDelete').onclick=()=>{
 
 if(confirm('Удалить всю эту поездку и её записи?')){
 
-catches=catches.filter(c=>c.id!==id);
+catches=catches.filter(x=>String(x.id)!==String(id));
 
 save();
+
+$('detailModal').classList.remove('open');
+
+toast('Поездка удалена');
 
 }
 
 };
+
+}
+
+$('list').addEventListener('click',e=>{
+
+const card=e.target.closest('[data-open-catch]');
+
+if(card)openDetails(card.dataset.openCatch);
+
+});
+
+$('detailClose').onclick=()=>{
+
+$('detailModal').classList.remove('open');
+
+};
+
+$('detailModal').addEventListener('click',e=>{
+
+if(e.target===$('detailModal')){
+
+$('detailModal').classList.remove('open');
+
+}
+
+});
 
 function toast(t){
 
@@ -635,6 +977,8 @@ $('toast').style.display='block';
 setTimeout(()=>$('toast').style.display='none',2600);
 
 }
+
+/* Добавление видов рыбы */
 
 function fishRow(){
 
@@ -770,7 +1114,13 @@ if(e.target.closest('[data-remove-fish]')){
 
 const cards=$('fishRows').children;
 
-if(cards.length<=1){toast('Нужно оставить хотя бы один вид рыбы');return;}
+if(cards.length<=1){
+
+toast('Нужно оставить хотя бы один вид рыбы');
+
+return;
+
+}
 
 e.target.closest('.fish-card').remove();
 
@@ -781,6 +1131,8 @@ updateFishCounter();
 });
 
 $('addFishBtn').onclick=addFishRow;
+
+/* Открытие формы */
 
 function openModal(){
 
@@ -816,7 +1168,13 @@ $('date').value=today;
 
 $('dateEnd').value=today;
 
-if(marker&&map){marker.remove();marker=null;}
+if(marker&&map){
+
+marker.remove();
+
+marker=null;
+
+}
 
 setTimeout(()=>{
 
@@ -828,7 +1186,9 @@ map=L.map('map').setView([52.52,13.405],5);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
 
-attribution:'© OpenStreetMap contributors',maxZoom:19
+attribution:'© OpenStreetMap contributors',
+
+maxZoom:19
 
 }).addTo(map);
 
@@ -861,6 +1221,8 @@ $('coords').textContent=lat.toFixed(5)+', '+lon.toFixed(5);
 loadWeather();
 
 }
+
+/* Описание погоды */
 
 function weatherDescription(code){
 
@@ -904,7 +1266,7 @@ return Number.isFinite(Number(value))?Number(value).toFixed(digits):'—';
 
 }
 
-/* ИСПРАВЛЕННАЯ ЗАГРУЗКА ПОГОДЫ */
+/* Загрузка погоды Open-Meteo */
 
 async function loadWeather(){
 
@@ -1016,25 +1378,25 @@ daily:[
 
 });
 
-/*
+if(!useArchive){
 
-ВАЖНО:
+params.set('past_days','5');
 
-start_date и end_date нельзя совмещать
+params.set('forecast_days','16');
 
-с past_days и forecast_days.
-
-Используем только start_date и end_date.
-
-*/
+}
 
 const response=await fetch(base+'?'+params.toString());
 
 if(!response.ok){
 
-const errorText=await response.text();
+if(response.status===400&&!useArchive){
 
-throw new Error('Open-Meteo HTTP '+response.status+': '+errorText.slice(0,250));
+throw new Error('Для этой даты Open-Meteo пока не предоставляет прогноз. Прогноз доступен примерно на 16 дней вперёд.');
+
+}
+
+throw new Error('Сервис погоды ответил ошибкой HTTP '+response.status);
 
 }
 
@@ -1108,7 +1470,9 @@ $('weatherResult').innerHTML=results.map(w=>`
 
 <div class="hint">Давление: ${formatWeatherValue(w.pressure)} гПа</div>
 
-</div>`).join('');
+</div>
+
+`).join('');
 
 return results;
 
@@ -1132,19 +1496,33 @@ return null;
 
 }
 
-$('date').addEventListener('change',()=>{if(selected)loadWeather();});
+$('date').addEventListener('change',()=>{
 
-$('dateEnd').addEventListener('change',()=>{if(selected)loadWeather();});
+if(selected)loadWeather();
+
+});
+
+$('dateEnd').addEventListener('change',()=>{
+
+if(selected)loadWeather();
+
+});
 
 $('addBtn').onclick=openModal;
 
-$('close').onclick=$('cancel').onclick=()=>$('modal').classList.remove('open');
+$('close').onclick=$('cancel').onclick=()=>{
+
+$('modal').classList.remove('open');
+
+};
 
 $('modal').addEventListener('click',e=>{
 
 if(e.target===$('modal'))$('modal').classList.remove('open');
 
 });
+
+/* Фотография */
 
 $('photo').onchange=e=>{
 
@@ -1166,6 +1544,8 @@ r.readAsDataURL(f);
 
 };
 
+/* Поиск места */
+
 $('searchBtn').onclick=async()=>{
 
 const q=$('searchPlace').value.trim();
@@ -1178,7 +1558,13 @@ const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&li
 
 const d=await r.json();
 
-if(!d.length){toast('Место не найдено');return;}
+if(!d.length){
+
+toast('Место не найдено');
+
+return;
+
+}
 
 const p=d[0];
 
@@ -1186,15 +1572,31 @@ map.setView([+p.lat,+p.lon],13);
 
 setPoint(+p.lat,+p.lon);
 
-if(!$('place').value)$('place').value=p.display_name.split(',').slice(0,2).join(',');
+if(!$('place').value){
 
-}catch(e){toast('Не удалось выполнить поиск');}
+$('place').value=p.display_name.split(',').slice(0,2).join(',');
+
+}
+
+}catch(e){
+
+toast('Не удалось выполнить поиск');
+
+}
 
 };
 
+/* Геолокация */
+
 $('locateBtn').onclick=()=>{
 
-if(!navigator.geolocation){toast('Геолокация недоступна');return;}
+if(!navigator.geolocation){
+
+toast('Геолокация недоступна');
+
+return;
+
+}
 
 navigator.geolocation.getCurrentPosition(p=>{
 
@@ -1211,6 +1613,8 @@ enableHighAccuracy:true,timeout:10000
 });
 
 };
+
+/* Обработка веса */
 
 function parseWeightToken(token){
 
@@ -1229,6 +1633,8 @@ if(['г','гр','g'].includes(unit))n=n/1000;
 return n;
 
 }
+
+/* Сохранение поездки */
 
 $('catchForm').onsubmit=async e=>{
 
@@ -1382,7 +1788,13 @@ selected=null;
 
 weatherData=null;
 
-if(marker){marker.remove();marker=null;}
+if(marker){
+
+marker.remove();
+
+marker=null;
+
+}
 
 $('coords').textContent='Выбери точку на карте';
 
