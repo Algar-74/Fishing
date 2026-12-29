@@ -1,1085 +1,719 @@
-
-
 <!doctype html>
-
 <html lang="ru">
-
 <head>
-
 <meta charset="utf-8">
-
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-
 <meta name="theme-color" content="#102b25">
-
 <title>Мой улов — дневник рыбака</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
-
 :root{--bg:#f3f6f2;--ink:#172b25;--muted:#718078;--green:#176b4a;--line:#e1e9e2}
-
 *{box-sizing:border-box}
-
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-
 .app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:90px}
-
 .top{background:linear-gradient(135deg,#102b25,#1c6247);color:white;padding:25px 20px 24px;border-radius:0 0 25px 25px}
-
 .topline{display:flex;justify-content:space-between;align-items:center}
-
 .brand{font-size:13px;letter-spacing:1.6px;text-transform:uppercase;opacity:.8}
-
 .top h1{font-size:29px;margin:9px 0 3px}
-
 .top p{margin:0;color:#d0e3d8}
-
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 16px}
-
 .stat{background:white;border:1px solid var(--line);border-radius:16px;padding:13px 12px}
-
 .stat b{display:block;font-size:21px}
-
 .stat span{font-size:11px;color:var(--muted)}
-
 .section{padding:0 16px;margin-top:22px}
-
 .sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-
 .section h2{font-size:19px;margin:0}
-
 .small{color:var(--muted);font-size:12px}
-
 .btn{border:0;border-radius:12px;background:var(--green);color:white;padding:12px 15px;font-weight:650;font-size:14px;cursor:pointer}
-
 .btn.secondary{background:#e8f1eb;color:var(--green)}
-
 .btn.danger{background:#faeae8;color:#a63e36}
-
 .catch{background:white;border:1px solid var(--line);border-radius:17px;padding:11px;display:flex;gap:12px;margin-bottom:10px}
-
 .thumb{width:88px;height:88px;flex-shrink:0;border-radius:12px;background:#dce9df;display:grid;place-items:center;overflow:hidden;font-size:32px}
-
 .thumb img{width:100%;height:100%;object-fit:cover}
-
 .catchinfo{min-width:0;flex:1}
-
 .catchinfo h3{margin:3px 0 2px;font-size:16px}
-
 .catchinfo p{margin:3px 0;color:var(--muted);font-size:12px}
-
 .weight{font-weight:750;color:var(--green);font-size:16px}
-
 .empty{padding:25px;text-align:center;border:1px dashed #cbd9ce;border-radius:16px;color:var(--muted);background:#fafcf9}
-
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:500;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
-
 .bottom button{width:min(728px,100%);padding:14px;font-size:15px}
-
 .modal{position:fixed;inset:0;background:#071b15a8;z-index:1000;display:none;align-items:flex-end;justify-content:center}
-
 .modal.open{display:flex}
-
 .sheet{background:var(--bg);width:min(760px,100%);max-height:94vh;overflow:auto;border-radius:23px 23px 0 0;padding:19px 17px calc(25px + env(safe-area-inset-bottom))}
-
 .sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-
 .sheethead h2{margin:0}
-
 .close{border:0;background:#e4ebe5;border-radius:50%;width:35px;height:35px;font-size:20px}
-
 .field{margin:12px 0}
-
 .field label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
-
 .field input,.field textarea,.field select{width:100%;border:1px solid #d6e0d7;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit}
-
 .field textarea{resize:vertical}
-
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-
 .photo{border:1px dashed #b9cbbd;background:#fafffa;border-radius:13px;padding:12px;display:flex;align-items:center;gap:12px}
-
 .maptools{display:flex;gap:8px;margin:8px 0}
-
 .maptools input{flex:1;min-width:0}
-
 .mapbox{height:220px;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:#e1e9e2}
-
 #map{height:100%;width:100%}
-
 .hint{font-size:11px;color:var(--muted);margin-top:5px}
-
 .actions{display:flex;gap:9px;margin-top:18px}
-
 .actions button{flex:1}
-
 .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#17372b;color:white;padding:11px 16px;border-radius:30px;z-index:1200;display:none;max-width:90%;text-align:center}
-
 .del{border:0;background:none;color:#b24b42;font-size:12px;padding:7px 4px}
-
 .tag{display:inline-block;background:#edf5ee;color:#32694c;border-radius:20px;padding:3px 8px;font-size:11px;margin:3px 3px 3px 0}
-
 .fish-section{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;margin:14px 0}
-
 .fish-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-
 .fish-head b{font-size:15px}
-
 .fish-card{background:#f8fbf8;border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0}
-
 .fish-card .field{margin:9px 0}
-
 .fish-card .field:first-child{margin-top:0}
-
 .fish-card .field:last-child{margin-bottom:0}
-
 .fish-card .two{gap:8px}
-
 .fish-remove{border:0;background:#faeae8;color:#a63e36;border-radius:9px;padding:7px 10px;font-size:12px}
-
 .mode-help{background:#edf5ee;border-radius:10px;padding:9px 10px;font-size:11px;color:#496b55;margin-top:7px}
-
 .fish-list{border-top:1px solid var(--line);margin-top:9px;padding-top:7px}
-
 .fish-list p{font-size:12px;margin:5px 0;color:var(--muted)}
-
 .fish-list strong{color:var(--ink)}
-
+.weather-box{background:#edf5ee;border:1px solid #d5e5d8;border-radius:12px;padding:12px;margin-top:12px}
+.weather-day{border-top:1px solid #d5e5d8;padding-top:10px;margin-top:10px}
+.weather-temp{font-size:20px;font-weight:750;color:#176b4a;margin:5px 0}
 @media(min-width:600px){
-
 .modal{align-items:center;padding:20px}
-
 .sheet{border-radius:22px;max-height:90vh}
-
 .top{margin-top:14px;border-radius:25px}
-
 }
-
 </style>
-
 </head>
-
 <body>
-
 <main class="app">
-
 <header class="top">
-
 <div class="topline">
-
 <div class="brand">🎣 Личный рыболовный дневник</div>
-
-<span>версия 0.2</span>
-
+<span>версия 0.3</span>
 </div>
-
 <h1>Мой улов</h1>
-
 <p>Все лучшие моменты на одной странице</p>
-
 </header>
-
 <div class="stats">
-
 <div class="stat"><b id="count">0</b><span>ПОЙМАНО РЫБ</span></div>
-
 <div class="stat"><b id="total">0 кг</b><span>ОБЩИЙ ВЕС</span></div>
-
 <div class="stat"><b id="biggest">—</b><span>ТРОФЕЙ</span></div>
-
 </div>
-
 <section class="section">
-
 <div class="sectionhead">
-
 <h2>Мои уловы</h2>
-
 <span class="small" id="counterLabel">Пока пусто</span>
-
 </div>
-
 <div id="list">
-
 <div class="empty">🐟<br><b>Здесь появятся твои уловы</b><br>Нажми «Добавить улов», чтобы записать первую рыбалку.</div>
-
 </div>
-
 </section>
-
 <section class="section">
-
 <h2>О приложении</h2>
-
 <p class="small">Записи сохраняются в памяти браузера на этом устройстве.</p>
-
 </section>
-
 </main>
-
 <div class="bottom">
-
 <button class="btn" id="addBtn">＋ Добавить улов</button>
-
 </div>
-
 <div class="modal" id="modal">
-
 <div class="sheet">
-
 <div class="sheethead">
-
 <h2>Новая рыбалка</h2>
-
 <button class="close" id="close">×</button>
-
 </div>
-
 <form id="catchForm">
-
 <div class="field">
-
 <label>Фотография рыбалки</label>
-
 <div class="photo">
-
 <div id="preview">🐟</div>
-
 <div>
-
 <label for="photo">Добавить фотографию</label>
-
 <input id="photo" type="file" accept="image/*" capture="environment" style="display:none">
-
 <div class="hint">Снимок или галерея</div>
-
 </div>
-
 </div>
-
 </div>
-
 <div class="field">
-
 <label for="date">Дата начала ловли</label>
-
 <input id="date" type="date" required>
-
 </div>
-
 <div class="field">
-
 <label for="dateEnd">Дата окончания ловли</label>
-
 <input id="dateEnd" type="date" required>
-
 </div>
-
 <div class="field">
-
 <label for="place">Место ловли</label>
-
 <input id="place" placeholder="Название водоёма или населённого пункта">
-
 <div class="maptools">
-
 <input id="searchPlace" placeholder="Найти место на карте">
-
 <button class="btn secondary" type="button" id="searchBtn">Найти</button>
-
 </div>
-
 <div class="mapbox"><div id="map"></div></div>
-
 <div class="maptools">
-
 <button class="btn secondary" type="button" id="locateBtn">◎ Моё местоположение</button>
-
 <span class="hint" id="coords">Выбери точку на карте</span>
-
 </div>
-
 <div class="hint">Нажми на карту, чтобы поставить отметку. Поиск использует OpenStreetMap.</div>
-
+<div class="weather-box" id="weatherBox">
+<strong>🌤 Погода по Open-Meteo</strong>
+<div id="weatherStatus" class="hint">Выбери точку на карте для загрузки погоды.</div>
+<div id="weatherResult"></div>
 </div>
-
+</div>
 <div class="fish-section">
-
 <div class="fish-head">
-
 <b>🐟 Рыба в этой поездке</b>
-
 <span class="small" id="fishCounter">1 вид</span>
-
 </div>
-
 <div class="hint">Добавь каждый вид рыбы отдельно. У каждого будут свои количество, вес, удочка, проводка и приманка.</div>
-
 <div id="fishRows"></div>
-
 <button class="btn secondary" type="button" id="addFishBtn">＋ Добавить ещё рыбу</button>
-
 </div>
-
 <div class="field">
-
 <label for="notes">Общие заметки о рыбалке</label>
-
 <textarea id="notes" rows="2" placeholder="Погода, время, условия ловли…"></textarea>
-
 </div>
-
 <div class="actions">
-
 <button class="btn secondary" type="button" id="cancel">Отмена</button>
-
-<button class="btn" type="submit">Сохранить рыбалку</button>
-
+<button class="btn" type="submit" id="saveCatchBtn">Сохранить рыбалку</button>
 </div>
-
 </form>
-
 </div>
-
 </div>
-
 <div class="toast" id="toast"></div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script>
-
-const $=id=>document.getElementById(id);
+ const $=id=>document.getElementById(id);
 
 function readSavedCatches(){
-
 try{
-
 const raw=localStorage.getItem('fishing-catches-v1');
-
 const data=raw?JSON.parse(raw):[];
-
 return Array.isArray(data)?data:[];
-
 }catch(err){return []}
-
 }
 
 function normalizeRecord(c){
-
 if(Array.isArray(c.fish)){
-
 return {...c,fish:c.fish.map(f=>({...f}))};
-
 }
-
 const oldWeight=Number(c.weight)||0;
-
 return {
-
 ...c,
-
 fish:[{
-
 species:c.species||'Рыба',
-
 quantity:1,
-
 weightMode:'individual',
-
 totalWeight:oldWeight,
-
 individualWeights:oldWeight>0?[oldWeight]:[],
-
 rod:'',
-
 retrieve:'',
-
 bait:c.bait||''
-
 }]
-
 };
-
 }
 
 let catches=readSavedCatches().map(normalizeRecord);
-
 let map,marker,selected=null,photoData='';
+let weatherData=null;
+let weatherRequestId=0;
 
 function persistCatches(){
-
 try{
-
 localStorage.setItem('fishing-catches-v1',JSON.stringify(catches));
-
 return true;
-
 }catch(err){return false}
-
 }
 
 function save(){
-
 const stored=persistCatches();
-
 render();
-
 if(!stored)toast('Не удалось сохранить данные. Возможно, переполнена память браузера.');
-
 }
 
 function fmtDate(s){
-
 return s?new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
-
 }
 
 function esc(s){
-
 return String(s??'').replace(/[&<>"']/g,m=>({
-
 '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-
 }[m]));
-
 }
 
 function fishWeight(f){
-
 if(f.weightMode==='individual'){
-
 return (f.individualWeights||[]).reduce((a,b)=>a+(Number(b)||0),0);
-
 }
-
 return Number(f.totalWeight)||0;
-
 }
 
 function recordWeight(c){
-
 return (c.fish||[]).reduce((sum,f)=>sum+fishWeight(f),0);
-
 }
 
 function recordQuantity(c){
-
 return (c.fish||[]).reduce((sum,f)=>sum+(Number(f.quantity)||0),0);
-
 }
 
 function trophyWeight(f){
-
 if(f.weightMode==='individual' && f.individualWeights?.length){
-
 return Math.max(...f.individualWeights.map(Number).filter(n=>n>0),0);
-
+}
+return 0;
 }
 
-return 0;
-
+function weatherRecordHtml(c){
+if(!Array.isArray(c.weather)||!c.weather.length)return '';
+return c.weather.map(w=>`
+<div class="fish-list">
+<p><strong>🌤 Open-Meteo — ${fmtDate(w.date)}</strong></p>
+<p>${esc(w.description)} · ${w.temperatureMin??'—'}°…${w.temperatureMax??'—'}°C</p>
+<p>Ветер: ${w.windSpeed??'—'} км/ч · Порывы: ${w.windGusts??'—'} км/ч · Влажность: ${w.humidity??'—'}%</p>
+<p>Осадки: ${w.precipitation??'—'} мм · Давление: ${w.pressure??'—'} гПа · Облачность: ${w.cloudCover??'—'}%</p>
+</div>`).join('');
 }
 
 function render(){
-
 let totalFish=0,totalWeight=0,biggest=0;
-
 catches.forEach(c=>{
-
 totalFish+=recordQuantity(c);
-
 totalWeight+=recordWeight(c);
-
-(c.fish||[]).forEach(f=>{
-
-biggest=Math.max(biggest,trophyWeight(f));
-
+(c.fish||[]).forEach(f=>{biggest=Math.max(biggest,trophyWeight(f));});
 });
-
-});
-
 $('count').textContent=totalFish;
-
 $('total').textContent=totalWeight.toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг';
-
 $('biggest').textContent=biggest?biggest.toLocaleString('ru-RU')+' кг':'—';
-
 $('counterLabel').textContent=catches.length?catches.length+' поездок':'Пока пусто';
-
 const sorted=catches.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-
 $('list').innerHTML=sorted.length?sorted.map(c=>{
-
 const fishHtml=(c.fish||[]).map(f=>{
-
 const q=Number(f.quantity)||0;
-
 const w=fishWeight(f);
-
 let weightText='Вес не указан';
-
 if(f.weightMode==='individual' && f.individualWeights?.length){
-
 weightText='Вес: '+f.individualWeights.map(n=>Number(n).toLocaleString('ru-RU')+' кг').join(', ');
-
 }else if(w>0){
-
 weightText='Общий вес: '+w.toLocaleString('ru-RU')+' кг';
-
 }
-
 return `<div class="fish-list">
-
 <p><strong>🐟 ${esc(f.species||'Рыба')}</strong> — ${q} шт.</p>
-
 <p>${esc(weightText)}</p>
-
 ${f.rod?`<span class="tag">🎣 ${esc(f.rod)}</span>`:''}
-
 ${f.retrieve?`<span class="tag">〰️ ${esc(f.retrieve)}</span>`:''}
-
 ${f.bait?`<span class="tag">🎯 ${esc(f.bait)}</span>`:''}
-
 </div>`;
-
 }).join('');
-
 return `<article class="catch">
-
 <div class="thumb">${c.photo?`<img src="${c.photo}" alt="Фото улова">`:'🐟'}</div>
-
 <div class="catchinfo">
-
 <div class="small">${fmtDate(c.date)}${c.dateEnd&&c.dateEnd!==c.date?' — '+fmtDate(c.dateEnd):''}</div>
-
 <h3>${recordQuantity(c)} рыб · ${c.fish?.length||0} видов</h3>
-
 <div class="weight">${recordWeight(c)?recordWeight(c).toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг':'Вес не указан'}</div>
-
 ${fishHtml}
-
+${weatherRecordHtml(c)}
 <p>${c.place?'📍 '+esc(c.place):'📍 Место не указано'}</p>
-
 ${c.notes?`<p>${esc(c.notes)}</p>`:''}
-
 <button class="del" onclick="removeCatch('${esc(c.id)}')">Удалить поездку</button>
-
 </div>
-
 </article>`;
-
 }).join(''):'<div class="empty">🐟<br><b>Здесь появятся твои уловы</b><br>Нажми «Добавить улов», чтобы записать первую рыбалку.</div>';
-
 }
 
 window.removeCatch=id=>{
-
 if(confirm('Удалить всю эту поездку и её записи?')){
-
 catches=catches.filter(c=>c.id!==id);
-
 save();
-
 }
-
 };
 
 function toast(t){
-
 $('toast').textContent=t;
-
 $('toast').style.display='block';
-
 setTimeout(()=>$('toast').style.display='none',2600);
-
 }
 
 function fishRow(){
-
 const div=document.createElement('div');
-
 div.className='fish-card';
-
 div.innerHTML=`
-
 <div class="fish-head">
-
 <b>Вид рыбы</b>
-
 <button class="fish-remove" type="button" data-remove-fish>Удалить</button>
-
 </div>
-
 <div class="field">
-
 <label>Какая рыба?</label>
-
 <input data-field="species" required placeholder="Например, рипус, сиг, щука">
-
 </div>
-
 <div class="two">
-
 <div class="field">
-
 <label>Количество, штук</label>
-
 <input data-field="quantity" type="number" min="1" step="1" value="1" required>
-
 </div>
-
 <div class="field">
-
 <label>Как записать вес?</label>
-
 <select data-field="weightMode">
-
 <option value="total">Общий вес</option>
-
 <option value="individual">Вес каждой рыбы</option>
-
 </select>
-
 </div>
-
 </div>
-
 <div class="field" data-total-wrap>
-
 <label>Общий вес (кг)</label>
-
 <input data-field="totalWeight" type="number" min="0" step="0.001" placeholder="Например, 1.5">
-
 </div>
-
 <div class="field" data-individual-wrap hidden>
-
 <label>Вес каждой рыбы</label>
-
 <textarea data-field="individualWeights" rows="2" placeholder="1,5 кг; 900 г"></textarea>
-
 <div class="hint">Разделяй значения точкой с запятой. Например: 1,5 кг; 900 г.</div>
-
 </div>
-
 <div class="field">
-
 <label>На какую удочку?</label>
-
 <input data-field="rod" placeholder="Например, зимняя удочка, спиннинг">
-
 </div>
-
 <div class="field">
-
 <label>Какая проводка?</label>
-
 <input data-field="retrieve" placeholder="Например, плавный подъём с паузами">
-
 </div>
-
 <div class="field">
-
 <label>На какую приманку?</label>
-
 <input data-field="bait" placeholder="Мормышка, блесна, воблер…">
-
-</div>
-
-`;
-
+</div>`;
 return div;
-
 }
 
 function addFishRow(){
-
 $('fishRows').appendChild(fishRow());
-
 updateFishCounter();
-
 }
 
 function updateFishCounter(){
-
 const n=$('fishRows').children.length;
-
 $('fishCounter').textContent=n+' '+(n===1?'вид':n>=2&&n<=4?'вида':'видов');
-
 }
 
 $('fishRows').addEventListener('change',e=>{
-
 if(e.target.dataset.field==='weightMode'){
-
 const card=e.target.closest('.fish-card');
-
 const individual=e.target.value==='individual';
-
 card.querySelector('[data-total-wrap]').hidden=individual;
-
 card.querySelector('[data-individual-wrap]').hidden=!individual;
-
 }
-
 });
 
 $('fishRows').addEventListener('click',e=>{
-
 if(e.target.closest('[data-remove-fish]')){
-
 const cards=$('fishRows').children;
-
-if(cards.length<=1){
-
-toast('Нужно оставить хотя бы один вид рыбы');
-
-return;
-
-}
-
+if(cards.length<=1){toast('Нужно оставить хотя бы один вид рыбы');return;}
 e.target.closest('.fish-card').remove();
-
 updateFishCounter();
-
 }
-
 });
 
 $('addFishBtn').onclick=addFishRow;
 
 function openModal(){
-
 $('modal').classList.add('open');
-
 $('catchForm').reset();
-
 $('fishRows').innerHTML='';
-
 addFishRow();
-
 photoData='';
-
 selected=null;
-
+weatherData=null;
+weatherRequestId++;
+$('weatherStatus').textContent='Выбери точку на карте для загрузки погоды.';
+$('weatherResult').innerHTML='';
 $('preview').textContent='🐟';
-
 $('coords').textContent='Выбери точку на карте';
-
 const now=new Date();
-
 const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-
 $('date').value=today;
-
 $('dateEnd').value=today;
-
-if(marker&&map){
-
-marker.remove();
-
-marker=null;
-
-}
-
+if(marker&&map){marker.remove();marker=null;}
 setTimeout(()=>{
-
 try{
-
 if(!map&&window.L){
-
 map=L.map('map').setView([52.52,13.405],5);
-
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-
-attribution:'© OpenStreetMap contributors',
-
-maxZoom:19
-
+attribution:'© OpenStreetMap contributors',maxZoom:19
 }).addTo(map);
-
 map.on('click',e=>setPoint(e.latlng.lat,e.latlng.lng));
-
 }
-
 if(map)map.invalidateSize();
-
 }catch(err){console.warn(err)}
-
 },180);
-
 }
 
 function setPoint(lat,lon){
-
 selected={lat,lon};
-
 if(map){
-
 if(marker)marker.remove();
-
 marker=L.marker([lat,lon]).addTo(map);
-
 }
-
 $('coords').textContent=lat.toFixed(5)+', '+lon.toFixed(5);
-
+loadWeather();
 }
+
+function weatherDescription(code){
+const descriptions={
+0:'Ясно',1:'Преимущественно ясно',2:'Переменная облачность',3:'Пасмурно',
+45:'Туман',48:'Изморозь',51:'Слабая морось',53:'Морось',55:'Сильная морось',
+56:'Ледяная морось',57:'Сильная ледяная морось',
+61:'Небольшой дождь',63:'Дождь',65:'Сильный дождь',
+66:'Ледяной дождь',67:'Сильный ледяной дождь',
+71:'Небольшой снег',73:'Снег',75:'Сильный снег',77:'Снежные зёрна',
+80:'Ливень',81:'Сильный ливень',82:'Очень сильный ливень',
+85:'Снегопад',86:'Сильный снегопад',95:'Гроза',96:'Гроза с градом',99:'Сильная гроза с градом'
+};
+return descriptions[code]||'Неизвестные условия';
+}
+
+function dateShift(date,days){
+const d=new Date(date+'T12:00:00Z');
+d.setUTCDate(d.getUTCDate()+days);
+return d.toISOString().slice(0,10);
+}
+
+function formatWeatherValue(value,digits=0){
+return Number.isFinite(Number(value))?Number(value).toFixed(digits):'—';
+}
+
+async function loadWeather(){
+const requestId=++weatherRequestId;
+weatherData=null;
+$('weatherResult').innerHTML='';
+if(!selected){
+$('weatherStatus').textContent='Сначала выбери точку на карте.';
+return null;
+}
+const start=$('date').value;
+const end=$('dateEnd').value;
+if(!start||!end||end<start){
+$('weatherStatus').textContent='Укажи правильные даты рыбалки.';
+return null;
+}
+const days=[];
+let current=start;
+while(current<=end){
+days.push(current);
+if(days.length>31){
+$('weatherStatus').textContent='За один раз можно загрузить погоду максимум за 31 день.';
+return null;
+}
+current=dateShift(current,1);
+}
+$('weatherStatus').textContent='Загружаем погоду по выбранной точке…';
+const now=new Date();
+const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const archiveCutoff=dateShift(today,-5);
+const results=[];
+try{
+for(const day of days){
+if(requestId!==weatherRequestId)return null;
+const useArchive=day<archiveCutoff;
+const base=useArchive
+?'https://archive-api.open-meteo.com/v1/archive'
+:'https://api.open-meteo.com/v1/forecast';
+const params=new URLSearchParams({
+latitude:String(selected.lat),
+longitude:String(selected.lon),
+start_date:day,
+end_date:day,
+timezone:'auto',
+daily:[
+'weather_code',
+'temperature_2m_max',
+'temperature_2m_min',
+'relative_humidity_2m_mean',
+'pressure_msl_mean',
+'cloud_cover_mean',
+'precipitation_sum',
+'wind_speed_10m_max',
+'wind_direction_10m_dominant',
+'wind_gusts_10m_max'
+].join(',')
+});
+if(!useArchive){
+params.set('past_days','5');
+params.set('forecast_days','16');
+}
+const response=await fetch(base+'?'+params.toString());
+if(!response.ok){
+if(response.status===400&&!useArchive){
+throw new Error('Для этой даты Open-Meteo пока не предоставляет прогноз. Прогноз доступен примерно на 16 дней вперёд.');
+}
+throw new Error('Сервис погоды ответил ошибкой HTTP '+response.status);
+}
+const data=await response.json();
+if(!data.daily||!Array.isArray(data.daily.time)||!data.daily.time.includes(day)){
+throw new Error('Нет погодных данных на '+day+'. Возможно, дата слишком далеко в будущем.');
+}
+const i=data.daily.time.indexOf(day);
+const d=data.daily;
+results.push({
+date:day,
+description:weatherDescription(d.weather_code?.[i]),
+temperatureMin:d.temperature_2m_min?.[i]??null,
+temperatureMax:d.temperature_2m_max?.[i]??null,
+humidity:d.relative_humidity_2m_mean?.[i]??null,
+pressure:d.pressure_msl_mean?.[i]??null,
+cloudCover:d.cloud_cover_mean?.[i]??null,
+precipitation:d.precipitation_sum?.[i]??null,
+windSpeed:d.wind_speed_10m_max?.[i]??null,
+windDirection:d.wind_direction_10m_dominant?.[i]??null,
+windGusts:d.wind_gusts_10m_max?.[i]??null,
+source:useArchive?'Open-Meteo Archive':'Open-Meteo Forecast'
+});
+}
+if(requestId!==weatherRequestId)return null;
+weatherData=results;
+$('weatherStatus').textContent='Погода загружена · Open-Meteo · '+results.length+' дн.';
+$('weatherResult').innerHTML=results.map(w=>`
+<div class="weather-day">
+<strong>${fmtDate(w.date)}</strong>
+<div class="weather-temp">${formatWeatherValue(w.temperatureMin)}° … ${formatWeatherValue(w.temperatureMax)}°C</div>
+<div class="hint">${esc(w.description)}</div>
+<div class="hint">💧 Влажность: ${formatWeatherValue(w.humidity)}%</div>
+<div class="hint">🌬 Ветер: ${formatWeatherValue(w.windSpeed)} км/ч · порывы ${formatWeatherValue(w.windGusts)} км/ч</div>
+<div class="hint">🧭 Направление: ${formatWeatherValue(w.windDirection)}°</div>
+<div class="hint">🌧 Осадки: ${formatWeatherValue(w.precipitation,1)} мм</div>
+<div class="hint">☁️ Облачность: ${formatWeatherValue(w.cloudCover)}%</div>
+<div class="hint">Давление: ${formatWeatherValue(w.pressure)} гПа</div>
+</div>`).join('');
+return results;
+}catch(error){
+if(requestId!==weatherRequestId)return null;
+weatherData=null;
+$('weatherStatus').textContent='Не удалось загрузить погоду: '+error.message;
+$('weatherResult').innerHTML='<button class="btn secondary" type="button" id="retryWeather">Повторить загрузку</button>';
+$('retryWeather').onclick=loadWeather;
+console.error('Open-Meteo:',error);
+return null;
+}
+}
+
+$('date').addEventListener('change',()=>{if(selected)loadWeather();});
+$('dateEnd').addEventListener('change',()=>{if(selected)loadWeather();});
 
 $('addBtn').onclick=openModal;
-
 $('close').onclick=$('cancel').onclick=()=>$('modal').classList.remove('open');
-
 $('modal').addEventListener('click',e=>{
-
 if(e.target===$('modal'))$('modal').classList.remove('open');
-
 });
 
 $('photo').onchange=e=>{
-
 const f=e.target.files[0];
-
 if(!f)return;
-
 const r=new FileReader();
-
 r.onload=()=>{
-
 photoData=r.result;
-
 $('preview').innerHTML=`<img src="${photoData}" style="width:62px;height:62px;object-fit:cover;border-radius:10px">`;
-
 };
-
 r.readAsDataURL(f);
-
 };
 
 $('searchBtn').onclick=async()=>{
-
 const q=$('searchPlace').value.trim();
-
 if(!q)return;
-
 try{
-
 const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));
-
 const d=await r.json();
-
 if(!d.length){toast('Место не найдено');return;}
-
 const p=d[0];
-
 map.setView([+p.lat,+p.lon],13);
-
 setPoint(+p.lat,+p.lon);
-
-if(!$('place').value){
-
-$('place').value=p.display_name.split(',').slice(0,2).join(',');
-
-}
-
+if(!$('place').value)$('place').value=p.display_name.split(',').slice(0,2).join(',');
 }catch(e){toast('Не удалось выполнить поиск');}
-
 };
 
 $('locateBtn').onclick=()=>{
-
 if(!navigator.geolocation){toast('Геолокация недоступна');return;}
-
 navigator.geolocation.getCurrentPosition(p=>{
-
 const lat=p.coords.latitude,lon=p.coords.longitude;
-
 map.setView([lat,lon],14);
-
 setPoint(lat,lon);
-
 },()=>toast('Не удалось определить местоположение'),{
-
 enableHighAccuracy:true,timeout:10000
-
 });
-
 };
 
 function parseWeightToken(token){
-
 const s=token.trim().toLowerCase().replace(',','.');
-
 const match=s.match(/^(\d+(?:\.\d+)?)\s*(кг|kg|г|гр|g)?$/);
-
 if(!match)return null;
-
 let n=Number(match[1]);
-
 const unit=match[2]||'кг';
-
 if(['г','гр','g'].includes(unit))n=n/1000;
-
 return n;
-
 }
 
-$('catchForm').onsubmit=e=>{
-
+$('catchForm').onsubmit=async e=>{
 e.preventDefault();
-
 const start=$('date').value;
-
 const end=$('dateEnd').value;
-
-if(end<start){
-
-toast('Дата окончания не может быть раньше даты начала');
-
-return;
-
-}
-
+if(end<start){toast('Дата окончания не может быть раньше даты начала');return;}
 const fish=[];
-
 const cards=[...$('fishRows').querySelectorAll('.fish-card')];
-
 for(let i=0;i<cards.length;i++){
-
 const card=cards[i];
-
 const get=name=>card.querySelector(`[data-field="${name}"]`).value.trim();
-
 const species=get('species');
-
 const quantity=Number(get('quantity'));
-
 const weightMode=get('weightMode');
-
-if(!species||!Number.isInteger(quantity)||quantity<1){
-
-toast('Проверь название рыбы и количество');
-
-return;
-
-}
-
+if(!species||!Number.isInteger(quantity)||quantity<1){toast('Проверь название рыбы и количество');return;}
 let totalWeight=0;
-
 let individualWeights=[];
-
 if(weightMode==='total'){
-
 totalWeight=Number(get('totalWeight'))||0;
-
-if(totalWeight<0){
-
-toast('Проверь общий вес');
-
-return;
-
-}
-
+if(totalWeight<0){toast('Проверь общий вес');return;}
 }else{
-
 const raw=get('individualWeights');
-
 const tokens=raw.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean);
-
-if(tokens.length!==quantity){
-
-toast(`Для рыбы «${species}» нужно указать ${quantity} значений веса`);
-
-return;
-
-}
-
+if(tokens.length!==quantity){toast(`Для рыбы «${species}» нужно указать ${quantity} значений веса`);return;}
 individualWeights=tokens.map(parseWeightToken);
-
-if(individualWeights.some(n=>n===null||n<0)){
-
-toast(`Проверь вес рыбы «${species}». Пример: 1,5 кг; 900 г`);
-
-return;
-
-}
-
+if(individualWeights.some(n=>n===null||n<0)){toast(`Проверь вес рыбы «${species}». Пример: 1,5 кг; 900 г`);return;}
 totalWeight=individualWeights.reduce((a,b)=>a+b,0);
-
 }
-
 fish.push({
-
-species,
-
-quantity,
-
-weightMode,
-
-totalWeight,
-
-individualWeights,
-
-rod:get('rod'),
-
-retrieve:get('retrieve'),
-
-bait:get('bait')
-
+species,quantity,weightMode,totalWeight,individualWeights,
+rod:get('rod'),retrieve:get('retrieve'),bait:get('bait')
 });
-
 }
-
+let savedWeather=null;
+if(selected){
+$('saveCatchBtn').disabled=true;
+$('saveCatchBtn').textContent='Загружаем погоду…';
+savedWeather=await loadWeather();
+$('saveCatchBtn').disabled=false;
+$('saveCatchBtn').textContent='Сохранить рыбалку';
+if(!savedWeather){
+toast('Погода не загрузилась. Проверь соединение и повтори сохранение.');
+return;
+}
+}
 const c={
-
 id:Date.now().toString(),
-
 date:start,
-
 dateEnd:end,
-
 place:$('place').value.trim(),
-
 notes:$('notes').value.trim(),
-
 photo:photoData,
-
 location:selected,
-
+weather:savedWeather,
 fish
-
 };
-
 catches.push(c);
-
 save();
-
 $('catchForm').reset();
-
 photoData='';
-
 selected=null;
-
-$('preview').textContent='🐟';
-
+weatherData=null;
 if(marker){marker.remove();marker=null;}
-
 $('coords').textContent='Выбери точку на карте';
-
 $('modal').classList.remove('open');
-
 toast('Рыбалка сохранена!');
-
 };
 
 render();
-
 </script>
-
 </body>
-
-</html>
+</html>  
