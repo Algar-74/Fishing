@@ -20,15 +20,9 @@
 
 :root{
 
---bg:#f3f6f2;
+--bg:#f3f6f2;--ink:#172b25;--muted:#718078;
 
---ink:#172b25;
-
---muted:#718078;
-
---green:#176b4a;
-
---line:#e1e9e2
+--green:#176b4a;--line:#e1e9e2
 
 }
 
@@ -88,7 +82,7 @@ padding:12px 15px;font-weight:650;font-size:14px;cursor:pointer
 
 .btn.danger{background:#faeae8;color:#a63e36}
 
-/* Компактные карточки поездок */
+.btn:disabled{opacity:.55;cursor:wait}
 
 .catch-summary{
 
@@ -98,9 +92,7 @@ gap:12px;text-align:left;background:white;border:1px solid var(--line);
 
 border-radius:16px;padding:17px 15px;margin-bottom:10px;
 
-color:var(--ink);font:inherit;cursor:pointer;
-
-transition:background .15s,transform .15s
+color:var(--ink);font:inherit;cursor:pointer
 
 }
 
@@ -142,8 +134,6 @@ z-index:500;padding:10px 16px calc(10px + env(safe-area-inset-bottom))
 
 .bottom button{width:min(728px,100%);padding:14px;font-size:15px}
 
-/* Окна */
-
 .modal{
 
 position:fixed;inset:0;background:#071b15a8;z-index:1000;
@@ -164,13 +154,7 @@ padding:19px 17px calc(25px + env(safe-area-inset-bottom))
 
 }
 
-.sheethead{
-
-display:flex;justify-content:space-between;align-items:center;
-
-margin-bottom:15px
-
-}
+.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
 
 .sheethead h2{margin:0}
 
@@ -254,11 +238,7 @@ border-radius:16px;padding:13px;margin:14px 0
 
 }
 
-.fish-head{
-
-display:flex;justify-content:space-between;align-items:center;margin-bottom:8px
-
-}
+.fish-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 
 .fish-head b{font-size:15px}
 
@@ -303,8 +283,6 @@ border-radius:12px;padding:12px;margin-top:12px
 .weather-day{border-top:1px solid #d5e5d8;padding-top:10px;margin-top:10px}
 
 .weather-temp{font-size:20px;font-weight:750;color:#176b4a;margin:5px 0}
-
-/* Подробная запись */
 
 .detail-photo{
 
@@ -362,7 +340,7 @@ border-radius:15px;padding:14px;margin:12px 0
 
 <div class="brand">🎣 Личный рыболовный дневник</div>
 
-<span>версия 0.4</span>
+<span>версия 0.5</span>
 
 </div>
 
@@ -415,8 +393,6 @@ border-radius:15px;padding:14px;margin:12px 0
 <button class="btn" id="addBtn">＋ Добавить улов</button>
 
 </div>
-
-<!-- Окно добавления рыбалки -->
 
 <div class="modal" id="modal">
 
@@ -548,8 +524,6 @@ border-radius:15px;padding:14px;margin:12px 0
 
 </div>
 
-<!-- Окно подробной информации -->
-
 <div class="modal" id="detailModal">
 
 <div class="sheet">
@@ -592,11 +566,7 @@ return Array.isArray(data)?data:[];
 
 function normalizeRecord(c){
 
-if(Array.isArray(c.fish)){
-
-return {...c,fish:c.fish.map(f=>({...f}))};
-
-}
+if(Array.isArray(c.fish))return {...c,fish:c.fish.map(f=>({...f}))};
 
 const oldWeight=Number(c.weight)||0;
 
@@ -606,21 +576,13 @@ return {
 
 fish:[{
 
-species:c.species||'Рыба',
-
-quantity:1,
-
-weightMode:'individual',
+species:c.species||'Рыба',quantity:1,weightMode:'individual',
 
 totalWeight:oldWeight,
 
 individualWeights:oldWeight>0?[oldWeight]:[],
 
-rod:'',
-
-retrieve:'',
-
-bait:c.bait||''
+rod:'',retrieve:'',bait:c.bait||''
 
 }]
 
@@ -714,7 +676,7 @@ return (c.fish||[]).reduce((sum,f)=>sum+(Number(f.quantity)||0),0);
 
 function trophyWeight(f){
 
-if(f.weightMode==='individual' && f.individualWeights?.length){
+if(f.weightMode==='individual'&&f.individualWeights?.length){
 
 return Math.max(...f.individualWeights.map(Number).filter(n=>n>0),0);
 
@@ -723,8 +685,6 @@ return Math.max(...f.individualWeights.map(Number).filter(n=>n>0),0);
 return 0;
 
 }
-
-/* Главная страница: только дата и количество рыб */
 
 function render(){
 
@@ -736,11 +696,7 @@ totalFish+=recordQuantity(c);
 
 totalWeight+=recordWeight(c);
 
-(c.fish||[]).forEach(f=>{
-
-biggest=Math.max(biggest,trophyWeight(f));
-
-});
+(c.fish||[]).forEach(f=>biggest=Math.max(biggest,trophyWeight(f)));
 
 });
 
@@ -768,15 +724,11 @@ $('list').innerHTML=sorted.length?sorted.map(c=>`
 
 <div class="summary-arrow">›</div>
 
-</button>
-
-`).join(''):
+</button>`).join(''):
 
 '<div class="empty">🐟<br><b>Здесь появятся твои уловы</b><br>Нажми «Добавить улов», чтобы записать первую рыбалку.</div>';
 
 }
-
-/* Погода в подробной записи */
 
 function weatherRecordHtml(c){
 
@@ -794,13 +746,9 @@ return c.weather.map(w=>`
 
 <p>Осадки: ${w.precipitation??'—'} мм · Давление: ${w.pressure??'—'} гПа · Облачность: ${w.cloudCover??'—'}%</p>
 
-</div>
-
-`).join('');
+</div>`).join('');
 
 }
-
-/* Открытие подробной записи */
 
 function openDetails(id){
 
@@ -820,9 +768,7 @@ if(f.weightMode==='individual'&&f.individualWeights?.length){
 
 weightText='Вес каждой рыбы: '+f.individualWeights.map(n=>
 
-Number(n).toLocaleString('ru-RU')+' кг'
-
-).join(', ');
+Number(n).toLocaleString('ru-RU')+' кг').join(', ');
 
 }else if(w>0){
 
@@ -914,17 +860,11 @@ ${c.notes?`
 
 <button class="btn danger" type="button" id="detailDelete">Удалить поездку</button>
 
-</div>
-
-`;
+</div>`;
 
 $('detailModal').classList.add('open');
 
-$('detailBack').onclick=()=>{
-
-$('detailModal').classList.remove('open');
-
-};
+$('detailBack').onclick=()=>$('detailModal').classList.remove('open');
 
 $('detailDelete').onclick=()=>{
 
@@ -952,19 +892,11 @@ if(card)openDetails(card.dataset.openCatch);
 
 });
 
-$('detailClose').onclick=()=>{
-
-$('detailModal').classList.remove('open');
-
-};
+$('detailClose').onclick=()=>$('detailModal').classList.remove('open');
 
 $('detailModal').addEventListener('click',e=>{
 
-if(e.target===$('detailModal')){
-
-$('detailModal').classList.remove('open');
-
-}
+if(e.target===$('detailModal'))$('detailModal').classList.remove('open');
 
 });
 
@@ -978,7 +910,7 @@ setTimeout(()=>$('toast').style.display='none',2600);
 
 }
 
-/* Добавление видов рыбы */
+/* Рыба */
 
 function fishRow(){
 
@@ -1168,13 +1100,7 @@ $('date').value=today;
 
 $('dateEnd').value=today;
 
-if(marker&&map){
-
-marker.remove();
-
-marker=null;
-
-}
+if(marker&&map){marker.remove();marker=null}
 
 setTimeout(()=>{
 
@@ -1182,7 +1108,7 @@ try{
 
 if(!map&&window.L){
 
-map=L.map('map').setView([52.52,13.405],5);
+map=L.map('map').setView([55.05,60.11],5);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
 
@@ -1262,11 +1188,13 @@ return d.toISOString().slice(0,10);
 
 function formatWeatherValue(value,digits=0){
 
-return Number.isFinite(Number(value))?Number(value).toFixed(digits):'—';
+return value!==null&&value!==undefined&&Number.isFinite(Number(value))
+
+?Number(value).toFixed(digits):'—';
 
 }
 
-/* Загрузка погоды Open-Meteo */
+/* Open-Meteo: исправленная загрузка погоды */
 
 async function loadWeather(){
 
@@ -1322,7 +1250,13 @@ const now=new Date();
 
 const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
 
+/* Архив используется для дат старше пяти дней.
+
+   Для последних дней и прогноза используем Forecast API. */
+
 const archiveCutoff=dateShift(today,-5);
+
+const forecastLimit=dateShift(today,16);
 
 const results=[];
 
@@ -1331,6 +1265,12 @@ try{
 for(const day of days){
 
 if(requestId!==weatherRequestId)return null;
+
+if(day>forecastLimit){
+
+throw new Error('Дата '+fmtDate(day)+' слишком далеко в будущем. Прогноз Open-Meteo доступен максимум примерно на 16 дней.');
+
+}
 
 const useArchive=day<archiveCutoff;
 
@@ -1351,6 +1291,12 @@ start_date:day,
 end_date:day,
 
 timezone:'auto',
+
+wind_speed_unit:'kmh',
+
+temperature_unit:'celsius',
+
+precipitation_unit:'mm',
 
 daily:[
 
@@ -1378,37 +1324,65 @@ daily:[
 
 });
 
-if(!useArchive){
+/* ВАЖНО:
 
-params.set('past_days','5');
+   Не добавляем past_days и forecast_days.
 
-params.set('forecast_days','16');
+   При использовании start_date/end_date эти параметры не нужны. */
 
-}
+const url=base+'?'+params.toString();
 
-const response=await fetch(base+'?'+params.toString());
+const response=await fetch(url,{
+
+method:'GET',
+
+headers:{'Accept':'application/json'},
+
+cache:'no-store'
+
+});
 
 if(!response.ok){
 
-if(response.status===400&&!useArchive){
+let message='';
 
-throw new Error('Для этой даты Open-Meteo пока не предоставляет прогноз. Прогноз доступен примерно на 16 дней вперёд.');
+try{
 
-}
+const errorData=await response.json();
 
-throw new Error('Сервис погоды ответил ошибкой HTTP '+response.status);
+message=errorData.reason||errorData.message||'';
+
+}catch(e){}
+
+throw new Error(
+
+message||'Ошибка сервера Open-Meteo: HTTP '+response.status
+
+);
 
 }
 
 const data=await response.json();
 
-if(!data.daily||!Array.isArray(data.daily.time)||!data.daily.time.includes(day)){
+if(data.error){
 
-throw new Error('Нет погодных данных на '+day+'. Возможно, дата слишком далеко в будущем.');
+throw new Error(data.reason||'Open-Meteo вернул ошибку');
+
+}
+
+if(!data.daily||!Array.isArray(data.daily.time)){
+
+throw new Error('Сервис не вернул погодные данные.');
 
 }
 
 const i=data.daily.time.indexOf(day);
+
+if(i<0){
+
+throw new Error('Нет погодных данных на '+fmtDate(day)+'.');
+
+}
 
 const d=data.daily;
 
@@ -1470,9 +1444,7 @@ $('weatherResult').innerHTML=results.map(w=>`
 
 <div class="hint">Давление: ${formatWeatherValue(w.pressure)} гПа</div>
 
-</div>
-
-`).join('');
+</div>`).join('');
 
 return results;
 
@@ -1496,6 +1468,8 @@ return null;
 
 }
 
+/* Обновление погоды при изменении дат */
+
 $('date').addEventListener('change',()=>{
 
 if(selected)loadWeather();
@@ -1512,13 +1486,21 @@ $('addBtn').onclick=openModal;
 
 $('close').onclick=$('cancel').onclick=()=>{
 
+weatherRequestId++;
+
 $('modal').classList.remove('open');
 
 };
 
 $('modal').addEventListener('click',e=>{
 
-if(e.target===$('modal'))$('modal').classList.remove('open');
+if(e.target===$('modal')){
+
+weatherRequestId++;
+
+$('modal').classList.remove('open');
+
+}
 
 });
 
@@ -1555,6 +1537,8 @@ if(!q)return;
 try{
 
 const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));
+
+if(!r.ok)throw new Error('Ошибка поиска');
 
 const d=await r.json();
 
