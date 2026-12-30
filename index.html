@@ -182,6 +182,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 .location-text{font-size:13px;color:var(--muted);word-break:break-word}
 
+
+.auth-panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:18px 16px 0}
+.auth-panel h2{font-size:17px;margin:0 0 8px}
+.auth-panel p{margin:5px 0 12px}
+.auth-panel input{width:100%;border:1px solid #d6e0d7;border-radius:11px;padding:12px;background:white;color:var(--ink);font:inherit;margin:5px 0 9px}
+.auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.auth-actions button{flex:1;min-width:120px}
+.auth-status{font-size:12px;color:var(--muted);margin-top:9px;min-height:17px}
+.auth-email{font-weight:650;overflow-wrap:anywhere}
+
 @media(min-width:600px){
 
 .modal{align-items:center;padding:20px}
@@ -216,6 +226,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 </header>
 
+<section class="auth-panel" id="authPanel">
+<h2>☁️ Облачное хранилище</h2>
+<p class="small" id="authIntro">Войди или зарегистрируйся, чтобы хранить записи в облаке и открывать их на других устройствах.</p>
+<div id="authFormArea">
+<label class="small" for="authEmail">Электронная почта</label>
+<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
+<label class="small" for="authPassword">Пароль (не менее 6 символов)</label>
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="Пароль">
+<div class="auth-actions">
+<button class="btn" type="button" id="loginBtn">Войти</button>
+<button class="btn secondary" type="button" id="signupBtn">Регистрация</button>
+</div>
+<button class="del" type="button" id="resetPasswordBtn">Забыли пароль?</button>
+</div>
+<div id="authRecoveryArea" hidden>
+<label class="small" for="newAuthPassword">Новый пароль</label>
+<input id="newAuthPassword" type="password" autocomplete="new-password" placeholder="Новый пароль">
+<button class="btn" type="button" id="updatePasswordBtn">Сохранить новый пароль</button>
+</div>
+<div id="authSignedArea" hidden>
+<div class="auth-email" id="signedEmail"></div>
+<div class="auth-actions"><button class="btn secondary" type="button" id="syncBtn">Синхронизировать</button><button class="btn danger" type="button" id="logoutBtn">Выйти</button></div>
+</div>
+<div class="auth-status" id="authStatus" aria-live="polite">Подключаем облако…</div>
+</section>
+
 <div class="stats">
 
 <div class="stat"><b id="count">0</b><span>ПОЙМАНО РЫБ</span></div>
@@ -248,7 +284,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 <h2>О приложении</h2>
 
-<p class="small">Записи сохраняются в памяти браузера на этом устройстве.</p>
+<p class="small">Записи сохраняются на устройстве и синхронизируются с облаком после входа в аккаунт.</p>
 
 </section>
 
@@ -410,11 +446,35 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 
 const $=id=>document.getElementById(id);
+
+// Настройки Supabase. Publishable key предназначен для использования в браузере.
+const SUPABASE_URL='https://catibvozpjsnfvsvnevr.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_0KD76CtcBEnER6lC1uiQ3w_CjcIPGEx';
+const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let currentUser=null;
+let activeSessionUserId=null;
+let cloudSyncInProgress=false;
+
+function setAuthStatus(message){$('authStatus').textContent=message;}
+function storageKey(){return currentUser?'fishing-catches-v1-user-'+currentUser.id:'fishing-catches-v1';}
+function readCatchStorage(key){
+  try{const raw=localStorage.getItem(key);const data=raw?JSON.parse(raw):[];return Array.isArray(data)?data:[];}catch(err){return [];}
+}
+function showSignedIn(user){
+  $('authFormArea').hidden=true;$('authRecoveryArea').hidden=true;$('authSignedArea').hidden=false;
+  $('signedEmail').textContent=user.email||'Вход выполнен';
+  $('authIntro').textContent='Аккаунт подключён. Записи синхронизируются с облаком.';
+}
+function showSignedOut(){
+  $('authFormArea').hidden=false;$('authRecoveryArea').hidden=true;$('authSignedArea').hidden=true;
+  $('authIntro').textContent='Войди или зарегистрируйся, чтобы хранить записи в облаке и открывать их на других устройствах.';
+}
 
 function readSavedCatches(){
 
@@ -457,26 +517,132 @@ let weatherData=null;
 let weatherRequestId=0;
 
 function persistCatches(){
-
 try{
-
-localStorage.setItem('fishing-catches-v1',JSON.stringify(catches));
-
-return true;
-
-}catch(err){return false}
-
+  localStorage.setItem(storageKey(),JSON.stringify(catches));
+  return true;
+}catch(err){return false;}
 }
 
 function save(){
-
-const stored=persistCatches();
-
-render();
-
-if(!stored)toast('Не удалось сохранить данные. Возможно, переполнена память браузера.');
-
+  const stored=persistCatches();
+  render();
+  if(!stored)toast('Не удалось сохранить данные. Возможно, переполнена память браузера.');
+  if(currentUser)syncCatchesToCloud();
 }
+
+async function syncCatchesToCloud(){
+  if(!currentUser||!supabaseClient||cloudSyncInProgress)return;
+  cloudSyncInProgress=true;
+  try{
+    const userId=currentUser.id;
+    const rows=catches.map(record=>({user_id:userId,record_id:String(record.id),record,updated_at:new Date().toISOString()}));
+    if(rows.length){
+      const {error}=await supabaseClient.from('fishing_catches').upsert(rows,{onConflict:'user_id,record_id'});
+      if(error)throw error;
+    }
+    if(currentUser?.id===userId)setAuthStatus('☁️ Облако синхронизировано.');
+    return true;
+  }catch(err){
+    console.error('Ошибка синхронизации:',err);
+    setAuthStatus('Не удалось синхронизировать. Проверь соединение и настройки Supabase.');
+    return false;
+  }finally{cloudSyncInProgress=false;}
+}
+
+async function deleteCloudRecord(recordId){
+  if(!currentUser||!supabaseClient)return;
+  const {error}=await supabaseClient.from('fishing_catches').delete().eq('user_id',currentUser.id).eq('record_id',String(recordId));
+  if(error){console.error(error);setAuthStatus('Не удалось удалить запись из облака. Повтори синхронизацию.');}
+}
+
+async function applyCloudSession(session){
+  const user=session?.user||null;
+  if(!user){
+    if(activeSessionUserId){
+      activeSessionUserId=null;currentUser=null;catches=[];render();showSignedOut();setAuthStatus('Вы вышли из аккаунта.');
+    }else if(!currentUser){showSignedOut();setAuthStatus('Войди или зарегистрируйся для подключения облака.');}
+    return;
+  }
+  if(activeSessionUserId===user.id)return;
+  currentUser=user;activeSessionUserId=user.id;showSignedIn(user);setAuthStatus('Загружаем записи из облака…');
+  const legacy=readCatchStorage('fishing-catches-v1').map(normalizeRecord);
+  const accountLocal=readCatchStorage('fishing-catches-v1-user-'+user.id).map(normalizeRecord);
+  try{
+    const {data,error}=await supabaseClient.from('fishing_catches').select('record_id,record').eq('user_id',user.id);
+    if(error)throw error;
+    const merged=new Map();
+    (data||[]).forEach(row=>{if(row.record)merged.set(String(row.record_id),normalizeRecord(row.record));});
+    (accountLocal.length?accountLocal:legacy).forEach(record=>merged.set(String(record.id),normalizeRecord(record)));
+    catches=[...merged.values()];
+    persistCatches();render();
+    const synced=await syncCatchesToCloud();
+    if(synced)setAuthStatus('☁️ Записи синхронизированы.');
+  }catch(err){
+    console.error('Ошибка загрузки облачных записей:',err);
+    catches=accountLocal.length?accountLocal:legacy;render();persistCatches();
+    setAuthStatus('Не удалось загрузить облачные записи. Проверь таблицу и RLS-политики.');
+  }
+}
+
+async function initCloud(){
+  if(!supabaseClient){setAuthStatus('Не удалось загрузить библиотеку Supabase.');return;}
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'){
+      $('authFormArea').hidden=true;$('authSignedArea').hidden=true;$('authRecoveryArea').hidden=false;
+      setAuthStatus('Введи новый пароль для аккаунта.');
+    }
+    if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED'||event==='INITIAL_SESSION'){
+      setTimeout(()=>applyCloudSession(session),0);
+    }
+  });
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){setAuthStatus('Не удалось проверить авторизацию.');return;}
+  await applyCloudSession(data.session);
+}
+
+$('loginBtn').onclick=async()=>{
+  if(!supabaseClient){setAuthStatus('Библиотека Supabase не загрузилась.');return;}
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||!password){setAuthStatus('Введи электронную почту и пароль.');return;}
+  $('loginBtn').disabled=true;setAuthStatus('Выполняется вход…');
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  $('loginBtn').disabled=false;
+  if(error)setAuthStatus('Ошибка входа: '+error.message);else setAuthStatus('Вход выполнен. Загружаем записи…');
+};
+$('signupBtn').onclick=async()=>{
+  if(!supabaseClient){setAuthStatus('Библиотека Supabase не загрузилась.');return;}
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!email||!password){setAuthStatus('Введи электронную почту и пароль.');return;}
+  if(password.length<6){setAuthStatus('Пароль должен содержать не менее 6 символов.');return;}
+  $('signupBtn').disabled=true;setAuthStatus('Создаём аккаунт…');
+  const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+  $('signupBtn').disabled=false;
+  if(error)setAuthStatus('Ошибка регистрации: '+error.message);
+  else if(data.session)setAuthStatus('Аккаунт создан. Выполняется вход…');
+  else setAuthStatus('Проверь почту и перейди по ссылке подтверждения, затем вернись в приложение.');
+};
+$('resetPasswordBtn').onclick=async()=>{
+  if(!supabaseClient){setAuthStatus('Библиотека Supabase не загрузилась.');return;}
+  const email=$('authEmail').value.trim();
+  if(!email){setAuthStatus('Сначала введи электронную почту.');return;}
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  setAuthStatus(error?'Не удалось отправить письмо: '+error.message:'Письмо для восстановления пароля отправлено. Проверь почту.');
+};
+$('updatePasswordBtn').onclick=async()=>{
+  const password=$('newAuthPassword').value;
+  if(password.length<6){setAuthStatus('Новый пароль должен содержать не менее 6 символов.');return;}
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error)setAuthStatus('Не удалось изменить пароль: '+error.message);
+  else{ $('authRecoveryArea').hidden=true;showSignedIn(currentUser||{email:''});setAuthStatus('Пароль успешно изменён.'); }
+};
+$('logoutBtn').onclick=async()=>{
+  if(!supabaseClient)return;
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)setAuthStatus('Не удалось выйти: '+error.message);
+};
+$('syncBtn').onclick=async()=>{setAuthStatus('Синхронизируем записи…');await syncCatchesToCloud();};
+
+
 
 function fmtDate(s){
 
@@ -717,6 +883,8 @@ if(confirm('Удалить всю эту поездку и её записи?'))
 catches=catches.filter(x=>String(x.id)!==String(id));
 
 save();
+
+deleteCloudRecord(id);
 
 $('detailModal').classList.remove('open');
 
@@ -1651,6 +1819,7 @@ toast('Рыбалка сохранена!');
 };
 
 render();
+initCloud();
 
 </script>
 
